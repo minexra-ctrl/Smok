@@ -3,160 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SMOK TIXVIN — Новогодний каталог</title>
+<title>Каталог</title>
 <style>
-  :root{--bg:#07110d;--card:#10201a;--line:#1f3a2e;--gold:#f5c542;--red:#e63946;--green:#2a9d8f;--text:#eef7f2;--muted:#9db8aa}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#123326 0,#07110d 55%);color:var(--text);min-height:100vh;overflow-x:hidden}
-  .garland{position:fixed;top:0;left:0;right:0;height:14px;display:flex;justify-content:space-around;z-index:5;pointer-events:none}
-  .garland i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor;animation:blink 1.6s infinite alternate}
-  .garland i:nth-child(odd){color:#f5c542}.garland i:nth-child(even){color:#e63946}.garland i:nth-child(3n){color:#2a9d8f}
-  @keyframes blink{from{opacity:.35}to{opacity:1}}
-  #snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-  .flake{position:absolute;top:-10px;color:#fff;opacity:.75;animation:fall linear infinite}
-  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-  .wrap{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:34px 16px 60px}
-  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0f2b20,#173d2c);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-  .brand h1{margin:0;font-size:24px;color:var(--gold);letter-spacing:.5px}
-  .brand p{margin:6px 0 0;color:var(--muted);font-size:13px}
-  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
-  .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-size:14px}
-  .btn-gold{background:var(--gold);color:#1a1400}
-  .btn-outline{background:transparent;color:var(--text);border:1px solid var(--line)}
-  .controls{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
-  .search{flex:1;min-width:180px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1913;color:var(--text);font-size:15px}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-  .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:#0b1913;color:var(--text);cursor:pointer;font-size:13px}
-  .chip.active{background:var(--green);border-color:var(--green);color:#04140f;font-weight:bold}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-  .thumb{height:140px;background:linear-gradient(135deg,#143d2c,#2b5c41);display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden}
-  .thumb img{width:100%;height:100%;object-fit:cover}
-  .card-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
-  .badge{align-self:flex-start;background:var(--red);color:#fff;font-size:11px;font-weight:bold;padding:4px 8px;border-radius:999px;text-transform:uppercase}
-  .card h3{margin:0;font-size:17px;color:#fff}
-  .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.4;flex:1}
-  .price{font-size:20px;font-weight:bold;color:var(--gold)}
-  .order{width:100%;justify-content:center;background:linear-gradient(90deg,#2a9d8f,#43b581);color:#03140f}
-  .empty{text-align:center;color:var(--muted);padding:40px 0}
-  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:36px}
-  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#173d2c;border:1px solid var(--gold);color:var(--text);padding:10px 16px;border-radius:10px;z-index:10;display:none}
-</style>
-</head>
-<body>
-<div class="garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<div id="snow"></div>
-
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <h1 id="storeName">SMOK TIXVIN</h1>
-      <p>🎄 Новогоднее настроение и лучшие миксы · 🎁 Праздничный каталог</p>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-outline" id="snowBtn">❄️ Снег: вкл</button>
-      <a class="btn btn-gold" id="tgTop" href="#" target="_blank" style="display:none">✈️ Telegram</a>
-    </div>
-  </header>
-
-  <div class="controls">
-    <input class="search" id="search" placeholder="🔍 Поиск по названию или описанию...">
-  </div>
-  <div class="chips" id="chips">
-    <button class="chip active" data-cat="all">Все</button>
-    <button class="chip" data-cat="fruit">🍓 Фруктовые</button>
-    <button class="chip" data-cat="cool">❄️ Охлаждающие</button>
-    <button class="chip" data-cat="mix">🎁 Миксы</button>
-  </div>
-
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" style="display:none">Ничего не найдено 🎅</div>
-  <footer>🎄 С Новым годом! Сделано с праздничным настроением 🎁</footer>
-</div>
-<div class="toast" id="toast"></div>
-
-<script>
-let products=[],settings={storeName:'SMOK TIXVIN',telegram:''},cat='all';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)};
-function tgUser(raw){return String(raw||'').replace(/^@/,'').replace(/^https?:\/\/t\.me\//,'').trim()}
-
-function render(){
-  const q=document.getElementById('search').value.trim().toLowerCase();
-  const list=products.filter(p=>{
-    const okCat=cat==='all'||p.category===cat;
-    const okQ=!q||(p.name||'').toLowerCase().includes(q)||(p.description||'').toLowerCase().includes(q);
-    return okCat&&okQ;
-  });
-  const grid=document.getElementById('grid');
-  document.getElementById('empty').style.display=list.length?'none':'block';
-  grid.innerHTML=list.map(p=>{
-    const price=Number(p.price).toLocaleString('ru-RU')+' ₽';
-    const img=p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.parentElement.textContent='🎁'">`:`<span>${p.category==='cool'?'❄️':p.category==='fruit'?'🍓':'🎁'}</span>`;
-    return `<article class="card">
-      <div class="thumb">${img}</div>
-      <div class="card-body">
-        ${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}
-        <h3>${esc(p.name)}</h3>
-        <p>${esc(p.description)}</p>
-        <div class="price">${price}</div>
-        <button class="btn order" onclick="orderNow('${esc(p.name).replace(/'/g,"\\'")}',${Number(p.price)})">✈️ Заказать в Telegram</button>
-      </div>
-    </article>`;
-  }).join('');
-}
-
-window.orderNow=(name,price)=>{
-  const tg=tgUser(settings.telegram);
-  const text=`Здравствуйте! Хочу заказать: ${name} — ${price} ₽`;
-  if(tg){window.open(`https://t.me/${tg}?text=${encodeURIComponent(text)}`,'_blank');}
-  else{navigator.clipboard?.writeText(text);toast('Текст заказа скопирован. Укажите Telegram в админке.');}
-};
-
-document.getElementById('search').addEventListener('input',render);
-document.getElementById('chips').addEventListener('click',e=>{
-  if(!e.target.dataset.cat)return;
-  cat=e.target.dataset.cat;
-  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c.dataset.cat===cat));
-  render();
-});
-
-let snowOn=true;
-function makeSnow(){
-  const box=document.getElementById('snow');box.innerHTML='';
-  for(let i=0;i<45;i++){
-    const f=document.createElement('span');f.className='flake';
-    f.textContent=['❄','❅','❆'][i%3];
-    f.style.left=Math.random()*100+'vw';
-    f.style.fontSize=(8+Math.random()*14)+'px';
-    f.style.animationDuration=(6+Math.random()*8)+'s';
-    f.style.animationDelay=(-Math.random()*10)+'s';
-    box.appendChild(f);
-  }
-}
-document.getElementById('snowBtn').onclick=()=>{
-  snowOn=!snowOn;
-  document.getElementById('snow').style.display=snowOn?'block':'none';
-  document.getElementById('snowBtn').textContent=snowOn?'❄️ Снег: вкл':'❄️ Снег: выкл';
-};
-makeSnow();
-
-async function load(){
-  try{
-    const [pr,st]=await Promise.all([fetch('/api/products').then(r=>r.json()),fetch('/api/settings').then(r=>r.json())]);
-    products=Array.isArray(pr)?pr:[];
-    settings={...settings,...st};
-    if(settings.storeName)document.getElementById('storeName').textContent=settings.storeName;
-    document.title=settings.storeName+' — Новогодний каталог';
-    const tg=tgUser(settings.telegram);
-    const top=document.getElementById('tgTop');
-    if(tg){top.href='https://t.me/'+tg;top.style.display='inline-flex';}
-    render();
-  }catch(e){
-    document.getElementById('grid').innerHTML='<div class="empty">Не удалось загрузить каталог. Обновите страницу.</div>';
-  }
-}
-load();
-</script>
-</body>
-</html>
+:root{--bg:#0b0d11;--surface:#13171f;--surface-2:#181d27;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.14);--text:#f2f5f9;--muted:#8b94a3;--muted-2:#6b7382;--gold:#d2b274;--gold-soft:rgba(210,178,116,.12);--green:#3fb68b;--red:#e06464;--yellow:#e0b25b}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(900px 420px at 50% -160px,rgba(210,178,116,.1),transparent 65%),var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+a{color:inherit}
+.container{max-width:1180px;margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.hide-sm{display:inline}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(11,13,17,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand-mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#e6cb8f,#b39255);color:#181206;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:0 0 auto}
+.brand-text{min-width:0}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:9px 13px;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:#1d222d;border-color:var(--line-strong)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--gold);border-color:var(--gold);color:#171204}
+.btn-primary:hover{background:#dcbf85;border-color:#dcbf85}
+.btn-ghost{background:transparent}
+.btn-soft{background:var(--gold-soft);border-color:rgba(210,178,116,.3);color:var(--gold)}
+.btn-soft:hover{background:rgba(210,178,116,.18)}
+.btn-block{width:100%}
+.btn-sm{padding:7px 10px;font-size:12px;border-radius:8px}
+.count-badge{background:var(--gold);color:#171204;border-radius:999px;font-size:11px;font-weight:800;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:26px 0 14px}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px}
+.hero h1{margin:0;font-size:28px;line-height:1.2;letter-spacing:.01em}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:14px;max-width:560px;line-height:1.5}
+.hero-side{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero-pill{padding:8
