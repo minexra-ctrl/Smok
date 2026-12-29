@@ -293,7 +293,7 @@ textarea.input{min-height:76px;resize:vertical}
     <div id="cartList" class="cart-list"></div>
     <div class="cart-total"><span>Итого</span><span id="cartTotal">0 ₽</span></div>
     <textarea class="input" id="cartNote" placeholder="Комментарий к заказу (адрес, способ связи и т.д.)"></textarea>
-    <button class="btn btn-primary btn-block" style="margin-top:10px" id="checkoutBtn">Оформить заказ</button>
+    <button class="btn btn-primary btn-block" style="margin-top:10px" id="checkoutBtn">Оформить заказ в Telegram</button>
   </div>
 </div>
 
@@ -337,7 +337,7 @@ textarea.input{min-height:76px;resize:vertical}
 <div class="toast" id="toast"></div>
 
 <script>
-let products=[],settings={},user=null,activeCat='all',onlyStock=false,detailId=null;
+let products=[],settings={storeName:'SMOK TIXVIN',currency:'₽'},user=null,activeCat='all',onlyStock=false,detailId=null;
 let cart={};try{cart=JSON.parse(localStorage.getItem('smok_cart')||'{}')}catch{cart={}}
 let sessionStart=Date.now();
 
@@ -504,25 +504,62 @@ function changeQty(id,delta){
   if(cart[id]<=0)delete cart[id];
   saveCart();renderCart();renderGrid();
 }
-async function checkout(){
-  if(!Object.keys(cart).length){toast('Корзина пуста');return;}
-  if(!user){toast('Войдите, чтобы оформить заказ');openAuth();return;}
-  const items=Object.entries(cart).map(([productId,qty])=>({productId,qty}));
-  const note=document.getElementById('cartNote').value.trim();
-  try{
-    const order=await api('/api/orders',{method:'POST',body:JSON.stringify({items,note})});
-    const tg=tgUser(settings.telegram);
-    const lines=[`Заказ #${String(order.id).slice(-6)} в ${settings.storeName||'магазине'}:`];
-    order.items.forEach((it,i)=>lines.push(`${i+1}) ${it.name}${it.variant?' ('+it.variant+')':''} × ${it.qty} — ${money(it.sum)}`));
-    lines.push('Итого: '+money(order.total));
-    if(note)lines.push('Комментарий: '+note);
-    const text=lines.join('\n');
-    if(tg)window.open(`https://t.me/${tg}?text=${encodeURIComponent(text)}`,'_blank');
-    else{navigator.clipboard?.writeText(text);toast('Заказ сохранён. Текст скопирован.');}
-    cart={};saveCart();renderCart();renderGrid();
-    document.getElementById('cartModal').classList.remove('open');
-    toast('Заказ оформлен');
-  }catch(e){toast(e.message||'Не удалось оформить заказ')}
+
+/* Исправленное оформление заказа: сразу переход в Telegram */
+function checkout(){
+  const ids=Object.keys(cart);
+  if(!ids.length){toast('Корзина пуста');return;}
+
+  const items=ids.map(id=>({productId:id,qty:Number(cart[id])}));
+  const note=(document.getElementById('cartNote')?.value||'').trim();
+
+  const lines=[`Заказ в ${settings.storeName||'магазине'}:`];
+  let total=0;
+  let idx=1;
+  ids.forEach(id=>{
+    const p=products.find(x=>String(x.id)===String(id));
+    if(!p)return;
+    const qty=cart[id];
+    const sum=p.price*qty;
+    total+=sum;
+    lines.push(`${idx++}) ${p.name}${p.variant?' ('+p.variant+')':''}${p.sku?' [Арт. '+p.sku+']':''} × ${qty} — ${money(sum)}`);
+  });
+  lines.push('Итого: '+money(total));
+  if(note)lines.push('Комментарий: '+note);
+  const text=lines.join('\n');
+
+  const tg=tgUser(settings.telegram);
+  let opened=false;
+  if(tg){
+    const url=`https://t.me/${tg}?text=${encodeURIComponent(text)}`;
+    const win=window.open(url,'_blank');
+    if(win)opened=true;
+    else window.location.href=url;
+  }
+
+  if(!tg){
+    navigator.clipboard?.writeText(text);
+    toast('Текст заказа скопирован. Укажите Telegram в админке.');
+  }else if(opened){
+    toast('Открываем Telegram…');
+  }
+
+  /* Фоновое сохранение заказа (не блокирует переход) */
+  if(user && localStorage.getItem('smok_user_token')){
+    const token=localStorage.getItem('smok_user_token');
+    fetch('/api/orders',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({items,note}),
+      keepalive:true
+    }).catch(()=>{});
+  }
+
+  cart={};
+  saveCart();
+  renderCart();
+  renderGrid();
+  document.getElementById('cartModal').classList.remove('open');
 }
 
 async function openDetail(id){
@@ -710,8 +747,8 @@ document.getElementById('authSubmit').addEventListener('click',submitAuth);
 async function init(){
   try{
     const [pr,st]=await Promise.all([api('/api/products'),api('/api/settings')]);
-    products=Array.isArray(pr)?pr:[];settings=st||{};
-  }catch(e){products=[];settings={};}
+    products=Array.isArray(pr)?pr:[];settings={...(settings||{}),...(st||{})};
+  }catch(e){products=[];}
   await checkUser();
   saveCart();
   renderGrid();
